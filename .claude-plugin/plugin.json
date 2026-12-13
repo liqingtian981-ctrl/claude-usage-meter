@@ -1,0 +1,1 @@
+{ "name": "usage-meter", "version": "0.2.0", "license": "MIT", "description": "在每个对话的输入框上方显示 Claude 订阅额度（5 小时窗口 / 每周窗口）剩余比例与重置时间", "types": "./types/index.d.ts" }
