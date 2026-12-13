@@ -141,6 +141,21 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // 每次回复下方附一行额度摘要：手机、网页、终端都能看到
+  on('turn.complete', async ($, e, next) => {
+    const r = await next(e)
+    if (e.agentId !== undefined || e.reason !== 'answer') return r
+    let limits: Limit[] = []
+    try {
+      limits = toLimits((await $.session.usage()).rateLimits)
+    } catch {}
+    if (limits.length === 0) limits = (await read($, reading))?.limits ?? []
+    if (limits.length === 0) return r
+    await save($, limits)
+    const now = await $.clock.now()
+    return { ...r, text: `额度：${statusText(limits, now)}` }
+  })
+
   // 输入框上方的额度条：每个对话都会显示
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)

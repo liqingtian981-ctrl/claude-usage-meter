@@ -31,3 +31,16 @@ test('band shows remaining quota on every surface', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test('a line of quota follows each answer', async ($, on) => {
+  const now = Date.parse('2026-12-13T10:00:00Z')
+  on('clock.now', () => ({ value: now }))
+  on('store.get', () => ({ value: undefined }))
+  on('store.set', () => ({ value: undefined }))
+  on('session.usage', () => ({
+    value: { startedAt: now, context: {} as any, rateLimits: [{ kind: 'five_hour', percentUsed: 40, resetsAt: '2026-12-13T11:00:00Z' }] },
+  }))
+  on('turn.complete', () => ({ text: 'hi' }))
+  const r = await $.turn.complete({ reason: 'answer', answer: 'hi', durationMs: 1, isAborted: false, turnId: 't1' } as any)
+  expect(r.text).toBe('额度：5小时额度 剩60%（1小时0分后重置）')
+})
